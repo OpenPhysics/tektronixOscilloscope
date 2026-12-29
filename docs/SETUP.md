@@ -13,7 +13,7 @@ There are two independent things you may want to set up:
 
 | Goal | What you need |
 |---|---|
-| Use the web page in Chrome | WinUSB, bound once with Zadig |
+| Use the web page in Chrome | WinUSB, bound once through Device Manager or with Zadig |
 | Run `tools/probe.py` from WSL2 | usbipd-win, attaching the device into WSL |
 
 They are mutually exclusive at any given moment: while the device is attached to WSL it

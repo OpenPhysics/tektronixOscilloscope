@@ -260,8 +260,8 @@ export function measurementTypeMatches(reply: string, type: MeasurementTypeCode)
 /**
  * Ask for the scope's own screen.
  *
- * Which formats this firmware accepts is unverified - see docs/PROTOCOL.md. The
- * caller tries the list in order and keeps the first that answers.
+ * The formats this firmware accepts are verified in docs/PROTOCOL.md. The caller
+ * tries `SCREENSHOT_FORMATS` in order and uses the first the instrument accepts.
  */
 export function screenshotSetup(format: string): string[] {
   return [`SAVE:IMAGE:FILEFORMAT ${format}`];
@@ -478,7 +478,7 @@ export interface Identity {
   firmware: string;
 }
 
-/** `*IDN?` answers 'TEKTRONIX,TBS 1072B-EDU,C011239,CF:91.1CT FV:v24.31'. */
+/** `*IDN?` answers 'TEKTRONIX,TBS 1072B-EDU,C011239,CF:91.1CT FV:v2.52'. */
 export function parseIdentity(reply: string): Identity {
   const [vendor = '', model = '', serial = '', firmware = ''] = reply
     .trim()

@@ -74,7 +74,7 @@ export class ScreenshotView {
     if (!sniffed) {
       this.setNote(
         'The instrument answered in a format the browser cannot display ' +
-          '(PCX or TIFF). Choose PNG or BMP as the hardcopy format.',
+          '(PCX or TIFF). Choose JPEG or BMP as the hardcopy format.',
       );
       return;
     }

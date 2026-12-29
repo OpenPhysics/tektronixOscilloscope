@@ -284,9 +284,9 @@ function stopMeasurementPolling(): void {
 /**
  * Pull the scope's screen.
  *
- * Formats are tried in order because it is not yet verified which this firmware
- * accepts; a rejected format shows up as an error in the event queue rather than
- * as a failed transfer, so the event queue is what decides whether to move on.
+ * Formats are tried in order so that another firmware which rejects the first
+ * can fall back to the next; a rejected format sets the event status register
+ * rather than failing the transfer, so `*ESR?` decides whether to move on.
  */
 async function captureScreen(): Promise<void> {
   // A screen transfer is slow enough to look like a hang - 1.8 s as JPEG and

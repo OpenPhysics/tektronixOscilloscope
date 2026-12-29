@@ -285,8 +285,8 @@ HARDCOPY START
 | `TIFF` | yes | no |
 | `PCX` | yes | no |
 
-So the app tries **BMP then JPEG**. BMP is preferred despite its size: the screen is
-thin traces and small text, exactly what JPEG artefacts damage most.
+So the app limits itself to **JPEG and BMP**, trying JPEG first and keeping BMP as the
+fallback for the reasons measured below.
 
 **[V]** The screen is **800x480**, and a 24-bit BMP of it is **1,152,054 bytes**
 (`cbSize` from the header, 1,152,000 of pixel data plus a 54-byte header).

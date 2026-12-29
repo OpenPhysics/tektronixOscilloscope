@@ -14,10 +14,17 @@ shared machines.
 Safari do not implement and browsers on iOS never will. It also needs a secure
 context, so `https://` or `localhost`.
 
-**A one-time driver bind.** The scope must be bound to Windows' generic WinUSB driver
-before any browser can claim it. This takes about a minute with [Zadig][zadig] and is
-reversible. See **[docs/SETUP.md](docs/SETUP.md)**, which also covers the front-panel
-setting (*Utility → Options → USB Device Port → Computer*) that has to be right first.
+**On Windows, a one-time driver bind.** The scope must be bound to Windows' generic
+WinUSB driver before any browser can claim it. Device Manager can do this with the
+driver Windows already ships, or [Zadig][zadig] can do it in about a minute. Either
+route is reversible. See **[docs/SETUP.md](docs/SETUP.md)**, which also covers the
+front-panel setting (*Utility → Options → USB Device Port → Computer*) that has to be
+right first.
+
+**On other platforms, no WinUSB.** The same front-panel setting applies everywhere.
+macOS and ChromeOS need no setup. Linux needs a one-time udev rule that lets the browser
+open the device ([Permissions](docs/SETUP.md#permissions)). The page's
+**Need help connecting?** dialog has the steps for each platform.
 
 ### Why WebUSB and not Web Serial
 
@@ -29,7 +36,7 @@ The TBS1072B has no such bridge. It is a native **USBTMC** device — USB Test &
 Measurement Class, raw bulk endpoints — so no COM port is ever created and Web Serial's
 device picker comes up empty. This project therefore uses WebUSB and implements the
 USBTMC bulk protocol itself, in about 150 lines of `src/device/usbtmc-frame.ts`. The
-cost is the driver bind above; the benefit is that it works at all.
+cost is the driver bind on Windows; the benefit is that it works at all.
 
 ## Using it
 
@@ -40,8 +47,10 @@ the other direction. Then:
 - **Capture** transfers 2500 points per displayed channel and plots them. The graticule
   matches the scope's own screen — ten divisions across, eight down — so the two can be
   compared at a glance.
-- **Save CSV** writes a metadata block and then `time_s,voltage_v`. Both channels share
-  one time column when both are on, because they come from the same acquisition.
+- **Save CSV** writes a metadata block and then the samples. For one channel the columns
+  are `time_s,voltage_v`. When both channels are captured they are
+  `time_s,ch1_voltage_v,ch2_voltage_v`, sharing one time column because they come from
+  the same acquisition, and the metadata block is shorter.
 - **Save plot PNG** renders the plot as it appears. **Capture screen** fetches the
   instrument's own display instead, which is what a lab report usually wants.
 - The **control panels** drive the real front panel. Scales are dropdowns, not sliders,
@@ -65,12 +74,16 @@ Some things worth being clear about:
 
 ## Development
 
+Requires Node.js 26 or later.
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173/tektronixOscilloscope/
 npm run typecheck
+npm run check      # alias of typecheck, the name CI looks for first
 npm test
 npm run build
+npm run preview    # serve the production build locally
 ```
 
 The dev server runs happily in WSL2 with the browser on the Windows side — WSL forwards
@@ -79,6 +92,8 @@ localhost, and localhost is a secure context. Note the `/tektronixOscilloscope/`
 
 | File | Role |
 |---|---|
+| `index.html` | Page markup, including the text of the connection help dialog |
+| `src/style.css` | The page's styling |
 | `src/main.ts` | Wiring only: DOM lookup, handlers, store ↔ transport glue |
 | `src/state.ts` | `Store`: one `AppState`, `subscribe((next, prev))`, localStorage |
 | `src/device/types.ts` | Shared vocabulary. No I/O, no DOM |
@@ -96,6 +111,7 @@ localhost, and localhost is a secure context. Note the `/tektronixOscilloscope/`
 | `src/ui/screenshot.ts` | Instrument screen capture, with format sniffing |
 | `src/export/csv.ts` | Capture → CSV. Pure string building |
 | `src/export/download.ts` | Hands a file to the browser; the only `src/export` module that touches the DOM |
+| `test/` | Vitest unit tests; none of them need an oscilloscope |
 | `tools/probe.py` | Raw USBTMC prober, for verifying the protocol against hardware |
 
 The layering rule is the important part: `scpi.ts`, `waveform.ts` and `limits.ts` never
